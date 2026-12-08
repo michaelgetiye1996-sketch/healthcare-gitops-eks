@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appointments
+  namespace: healthcare
+  labels:
+    app: appointments
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: appointments
+  template:
+    metadata:
+      labels:
+
+        app: appointments
+    spec:
+      containers:
+        - name: appointments
+          image: 937170778824.dkr.ecr.us-east-1.amazonaws.com/appointments:v1
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: appointments
+  namespace: healthcare
+spec:
+
+  selector:
+    app: appointments
+  ports:
+    - port: 80
+      targetPort: 8080
