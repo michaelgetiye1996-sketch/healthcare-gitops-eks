@@ -3,7 +3,7 @@ module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 21.0"
 
-  name = "${local.name}-eks"
+  name               = "${local.name}-eks"
   kubernetes_version = "1.37"
 
   # API endpoint reachable only from your IP
