@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: healthcare
+  namespace: healthcare
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/load-balancer-name: proj2-alb
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /api/appointments
+            pathType: Prefix
+            backend:
+              service:
+                name: appointments
+                port:
+                  number: 80
+          - path: /api/billing
+            pathType: Prefix
+            backend:
+              service:
+                name: billing
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: patients
+                port:
+                  number: 80
