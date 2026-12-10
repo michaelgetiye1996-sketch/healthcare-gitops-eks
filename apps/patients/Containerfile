@@ -1,4 +1,5 @@
 FROM registry.access.redhat.com/ubi9/python-312:latest
+LABEL org.opencontainers.image.source="https://github.com/michaelgetiye1996-sketch/healthcare-gitops-eks"
 WORKDIR /opt/app-root/src
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

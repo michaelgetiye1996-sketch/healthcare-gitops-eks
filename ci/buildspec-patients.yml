@@ -1,0 +1,26 @@
+version: 0.2
+
+env:
+  shell: bash
+  variables:
+    SERVICE: patients
+    AWS_REGION: us-east-1
+  secrets-manager:
+    GITHUB_TOKEN: proj2/github-token
+
+phases:
+  pre_build:
+    commands:
+
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+      - IMAGE_TAG="${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}"
+      - if [ -z "$IMAGE_TAG" ]; then IMAGE_TAG="build-${CODEBUILD_BUILD_NUMBER}"; fi
+      - echo "Image tag = ${IMAGE_TAG}"
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $REGISTRY
+  build:
+    commands:
+      - docker build -t ${REGISTRY}/${SERVICE}:${IMAGE_TAG} -f apps/${SERVICE}/Containerfile apps/${SERVICE}
+      - docker push ${REGISTRY}/${SERVICE}:${IMAGE_TAG}
+      - bash ci/scan-gate.sh ${SERVICE} ${IMAGE_TAG}
+      - bash ci/update-manifest.sh ${SERVICE} ${IMAGE_TAG} ${REGISTRY}

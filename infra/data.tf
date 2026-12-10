@@ -5,18 +5,6 @@ locals {
   services   = ["patients", "appointments", "billing"]
 }
 
-# ---------- ECR: one private image repository per microservice ----------
-resource "aws_ecr_repository" "svc" {
-  for_each             = toset(local.services)
-  name                 = each.key
-  image_tag_mutability = "IMMUTABLE"
-  force_delete         = true
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-}
-
 # ---------- S3: patient documents (synthetic) ----------
 resource "aws_s3_bucket" "docs" {
   bucket        = "proj2-patient-docs-${local.account_id}"
