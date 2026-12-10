@@ -25,7 +25,7 @@ spec:
       serviceAccountName: patients
       containers:
         - name: patients
-          image: 937170778824.dkr.ecr.us-east-1.amazonaws.com/patients:v2
+          image: 937170778824.dkr.ecr.us-east-1.amazonaws.com/patients:82e5a4d
           ports:
             - containerPort: 8080
           env:
