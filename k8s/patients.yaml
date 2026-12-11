@@ -4,22 +4,34 @@ metadata:
   name: patients
   namespace: healthcare
 ---
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: patients
+
   namespace: healthcare
   labels:
     app: patients
 spec:
-  replicas: 2
+  replicas: 4
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: patients
+  strategy:
+    canary:
+      steps:
+        - setWeight: 25
+        - pause:
+            duration: 60s
+        - setWeight: 50
+
+        - pause:
+            duration: 60s
+        - setWeight: 100
   template:
     metadata:
       labels:
-
         app: patients
     spec:
       serviceAccountName: patients
@@ -30,6 +42,7 @@ spec:
             - containerPort: 8080
           env:
             - name: DB_INSTANCE_ID
+
               value: proj2-db
             - name: DOCS_BUCKET
               value: proj2-patient-docs-937170778824
@@ -46,13 +59,13 @@ spec:
               path: /healthz
               port: 8080
             initialDelaySeconds: 10
+
             periodSeconds: 10
           resources:
             requests:
               cpu: 50m
               memory: 128Mi
             limits:
-
               memory: 384Mi
 ---
 apiVersion: v1
@@ -63,6 +76,7 @@ metadata:
 spec:
   selector:
     app: patients
+
   ports:
     - port: 80
       targetPort: 8080
