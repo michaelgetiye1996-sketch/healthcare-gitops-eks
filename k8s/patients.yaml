@@ -35,11 +35,16 @@ spec:
         app: patients
     spec:
       serviceAccountName: patients
+      terminationGracePeriodSeconds: 45
       containers:
         - name: patients
           image: 937170778824.dkr.ecr.us-east-1.amazonaws.com/patients:82e5a4d
           ports:
             - containerPort: 8080
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "20"]
           env:
             - name: DB_INSTANCE_ID
 
