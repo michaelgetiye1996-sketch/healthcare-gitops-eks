@@ -4,6 +4,6 @@ WORKDIR /opt/app-root/src
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
-ENV SERVICE_NAME=patients APP_VERSION=v4
+ENV SERVICE_NAME=patients APP_VERSION=v5 ERROR_RATE=1.0
 EXPOSE 8080
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "app:app"]
