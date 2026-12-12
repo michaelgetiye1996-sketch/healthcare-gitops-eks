@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: error-rate
+  namespace: healthcare
+spec:
+  metrics:
+    - name: http-error-rate
+      count: 2
+      interval: 20s
+      failureLimit: 0
+      provider:
+        job:
+
+          spec:
+            backoffLimit: 0
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: check
+                    image: curlimages/curl:8.11.1
+                    command: ["sh", "-c"]
+                    args:
+                      - |
+                        FAIL=0
+                        for i in $(seq 1 40); do
+                          code=$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://patients.healthcare.svc/api/patients)
+                          [ "$code" != "200" ] && FAIL=$((FAIL+1))
+                        done
+
+                        echo "errors: $FAIL out of 40"
+                        [ "$FAIL" -le 2 ]
