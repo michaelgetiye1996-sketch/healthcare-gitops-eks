@@ -39,7 +39,7 @@ spec:
       terminationGracePeriodSeconds: 45
       containers:
         - name: patients
-          image: 937170778824.dkr.ecr.us-east-1.amazonaws.com/patients:e051547
+          image: 937170778824.dkr.ecr.us-east-1.amazonaws.com/patients:483c805
           ports:
             - containerPort: 8080
           lifecycle:
